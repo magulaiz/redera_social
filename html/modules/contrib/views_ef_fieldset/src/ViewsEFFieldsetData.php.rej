@@ -1,0 +1,69 @@
+--- src/ViewsEFFieldsetData.php
++++ src/ViewsEFFieldsetData.php
+@@ -174,17 +204,13 @@ class ViewsEFFieldsetData {
+       if ($item['item']['type'] === 'filter') {
+         $form_info = $form['#info']['filter-' . $item['item']['id']] ?? NULL;
+ 
+-        if (!is_null($form_info)) {
+-          $field_name = $form_info['value'] ?: $item['item']['id'];
++        $field_name = $form_info['value'] ?: $item['item']['id'];
++        if (isset($form[$field_name]) && is_array($form[$field_name])) {
++          $element[$field_name] = $this->moveFormElement($field_name, $item, $form_info, $form);
++          // Check if there's an operator exposed and handle it as well.
++          $field_name .= '_op';
+           if (isset($form[$field_name]) && is_array($form[$field_name])) {
+-            $element[$field_name] = $form[$field_name] +
+-              [
+-                '#weight' => $item['item']['weight'],
+-                '#title' => $form_info['label'] ?: '',
+-                '#description' => $form_info['description'] ?: '',
+-              ];
+-            unset($form['#info']['filter-' . $item['item']['id']]);
+-            unset($form[$field_name]);
++            $element[$field_name] = $this->moveFormElement($field_name, $item, $form_info, $form, TRUE);
+           }
+         }
+       }
+--- src/ViewsEFFieldsetData.php
++++ src/ViewsEFFieldsetData.php
+@@ -178,9 +178,17 @@ class ViewsEFFieldsetData {
+         if (isset($form[$field_name]) && is_array($form[$field_name])) {
+           $element[$field_name] = $this->moveFormElement($field_name, $item, $form_info, $form);
+           // Check if there's an operator exposed and handle it as well.
+-          $field_name .= '_op';
+-          if (isset($form[$field_name]) && is_array($form[$field_name])) {
+-            $element[$field_name] = $this->moveFormElement($field_name, $item, $form_info, $form, TRUE);
++          $field_name_op = $field_name . '_op';
++          if (isset($form[$field_name_op]) && is_array($form[$field_name_op])) {
++            $element[$field_name_op] = $this->moveFormElement($field_name_op, $item, $form_info, $form, TRUE);
++          }
++        }
++        else {
++          // Since issue #2625136 in Drupal 9,
++          // exposed operators are placed inside a wrapper.
++          $field_name_wrapper = $field_name . '_wrapper';
++          if (isset($form[$field_name_wrapper]) && is_array($form[$field_name_wrapper])) {
++            $element[$field_name_wrapper] = $this->moveFormElement($field_name_wrapper, $item, $form_info, $form, TRUE);
+           }
+         }
+       }
+--- src/ViewsEFFieldsetData.php
++++ src/ViewsEFFieldsetData.php
+@@ -179,7 +179,7 @@ class ViewsEFFieldsetData {
+           $element[$field_name] = $this->moveFormElement($field_name, $item, $form_info, $form);
+           // Check if there's an operator exposed and handle it as well.
+           $field_name_op = $field_name . '_op';
+-          if (isset($form[$field_name_op]) && is_array($form[$field_name_op])) {
++          if (array_key_exists($field_name_op, $form) && is_array($form[$field_name_op])) {
+             $element[$field_name_op] = $this->moveFormElement($field_name_op, $item, $form_info, $form, TRUE);
+           }
+         }
+@@ -187,7 +187,7 @@ class ViewsEFFieldsetData {
+           // Since issue #2625136 in Drupal 9,
+           // exposed operators are placed inside a wrapper.
+           $field_name_wrapper = $field_name . '_wrapper';
+-          if (isset($form[$field_name_wrapper]) && is_array($form[$field_name_wrapper])) {
++          if (array_key_exists($field_name_wrapper, $form) && is_array($form[$field_name_wrapper])) {
+             $element[$field_name_wrapper] = $this->moveFormElement($field_name_wrapper, $item, $form_info, $form, TRUE);
+           }
+         }

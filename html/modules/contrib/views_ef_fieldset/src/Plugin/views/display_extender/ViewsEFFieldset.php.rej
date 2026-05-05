@@ -1,0 +1,12 @@
+--- src/Plugin/views/display_extender/ViewsEFFieldset.php
++++ src/Plugin/views/display_extender/ViewsEFFieldset.php
+@@ -307,7 +307,8 @@ class ViewsEFFieldset extends DefaultDisplayExtender {
+             '#default_value' => $item['container_type'],
+             '#options' => [
+               'container' => $this->t('Container'),
+-              'details' => $this->t('Fieldset'),
++              'details' => $this->t('Details'),
++              'fieldset' => $this->t('Fieldset'),
+               'vertical_tabs' => $this->t('Vertical tabs'),
+             ],
+           ],
